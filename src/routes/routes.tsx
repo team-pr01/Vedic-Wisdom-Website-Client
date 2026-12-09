@@ -53,6 +53,8 @@ import Quiz from "../pages/DashboardPages/LearnAndExplore/Quiz/Quiz";
 import QuizQuestions from "../pages/DashboardPages/LearnAndExplore/Quiz/QuizQuestions/QuizQuestions";
 import Leaderboard from "../pages/DashboardPages/LearnAndExplore/Quiz/Leaderboard/Leaderboard";
 import SubmitPaymentRequest from "../pages/DashboardPages/LearnAndExplore/Quiz/SubmitPaymentRequest/SubmitPaymentRequest";
+import QuizResults from "../pages/DashboardPages/LearnAndExplore/Quiz/QuizResults/QuizResults";
+import SubmitCoinRequest from "../pages/DashboardPages/LearnAndExplore/Quiz/SubmitCoinRequest/SubmitCoinRequest";
 
 export const router = createBrowserRouter([
   {
@@ -242,12 +244,20 @@ export const router = createBrowserRouter([
         element: <QuizQuestions />,
       },
       {
-        path: "learn-and-explore/leaderboard",
+        path: "quiz/results",
+        element: <QuizResults />,
+      },
+      {
+        path: "quiz/leaderboard/:quizId",
         element: <Leaderboard />,
       },
       {
-        path: "submit-payment-request",
+        path: "quiz/submit-payment-request/:quizId",
         element: <SubmitPaymentRequest />,
+      },
+      {
+        path: "quiz/submit-coin-request/:quizId",
+        element: <SubmitCoinRequest />,
       },
       {
         path: "job-portal",
