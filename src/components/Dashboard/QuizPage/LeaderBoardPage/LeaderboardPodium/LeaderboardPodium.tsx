@@ -21,10 +21,10 @@ const LeaderboardPodium = ({ topThree }: TLeaderboardPodiumProps) => {
       {/* 2nd Place */}
       <div className="flex flex-col items-center">
         <div className="relative">
-          {topThree[1].profilePicture ? (
+          {topThree[1]?.profilePicture ? (
             <img
-              src={topThree[1].profilePicture}
-              alt={topThree[1].name}
+              src={topThree[1]?.profilePicture}
+              alt={topThree[1]?.name}
               referrerPolicy="no-referrer"
               className="size-30 rounded-full object-cover border-2 border-neutral-50/20 shadow-md"
             />
@@ -40,7 +40,7 @@ const LeaderboardPodium = ({ topThree }: TLeaderboardPodiumProps) => {
           </div>
         </div>
         <h4 className="text-neutral-90 font-bold mt-3 text-sm md:text-base text-center">
-          {topThree[0].name}
+          {topThree[0]?.name}
         </h4>
         <div className="mt-2 w-16 md:w-20 py-1 bg-white border border-primary-10 rounded-full text-center text-sm font-bold text-neutral-90">
           02
@@ -50,10 +50,10 @@ const LeaderboardPodium = ({ topThree }: TLeaderboardPodiumProps) => {
       {/* 1st Place */}
       <div className="flex flex-col items-center -mt-6">
         <div className="relative">
-          {topThree[0].profilePicture ? (
+          {topThree[0]?.profilePicture ? (
             <img
-              src={topThree[0].profilePicture}
-              alt={topThree[0].name}
+              src={topThree[0]?.profilePicture}
+              alt={topThree[0]?.name}
               referrerPolicy="no-referrer"
               className="size-40 rounded-full object-cover border-2 border-primary-10 shadow-lg"
             />
@@ -67,7 +67,7 @@ const LeaderboardPodium = ({ topThree }: TLeaderboardPodiumProps) => {
           </div>
         </div>
         <h4 className="text-neutral-90 font-bold mt-3 text-2xl text-center">
-          {topThree[1].name}
+          {topThree[1]?.name}
         </h4>
         <div className="mt-2 w-20 md:w-45 py-3 bg-gradient-primary-button rounded-full text-center text-xl font-bold text-neutral-5 shadow-sm">
           01
@@ -77,10 +77,10 @@ const LeaderboardPodium = ({ topThree }: TLeaderboardPodiumProps) => {
       {/* 3rd Place */}
       <div className="flex flex-col items-center">
         <div className="relative">
-          {topThree[2].profilePicture ? (
+          {topThree[2]?.profilePicture ? (
             <img
-              src={topThree[2].profilePicture}
-              alt={topThree[2].name}
+              src={topThree[2]?.profilePicture}
+              alt={topThree[2]?.name}
               referrerPolicy="no-referrer"
               className="size-30 rounded-full object-cover border-2 border-neutral-50/20 shadow-md"
             />
@@ -96,7 +96,7 @@ const LeaderboardPodium = ({ topThree }: TLeaderboardPodiumProps) => {
           </div>
         </div>
         <h4 className="text-neutral-90 font-bold mt-3 text-sm md:text-base text-center">
-          {topThree[2].name}
+          {topThree[2]?.name}
         </h4>
         <div className="mt-2 w-16 md:w-20 py-1 bg-white border border-primary-10 rounded-full text-center text-sm font-bold text-neutral-90">
           03
