@@ -1,101 +1,24 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState } from "react";
 import TextInput from "../../../../../Reusable/TextInput/TextInput";
-import FilterDropdown from "../../../../SanathanSthalPage/Filters/FilterDropdown";
-import { Country, State, City } from "country-state-city";
 import Textarea from "../../../../../Reusable/TextArea/TextArea";
+import TagInput from "../../../../../Reusable/TagInput/TagInput";
 
 interface JobDetailsStepProps {
   register: any;
   errors: any;
   watch: any;
   setValue: any;
-  setCountry: any;
-  setState: any;
-  setCity: any;
-  country: any;
-  state: any;
-  city: any;
 }
 
 const JobDetailsStep = ({
   register,
   errors,
   watch,
-  setValue,
-  setCountry,
-  setState,
-  setCity,
-  country,
-  state,
-  city,
+  setValue
 }: JobDetailsStepProps) => {
-
-  // States for location hierarchy
-  const [states, setStates] = useState<any[]>([]);
-  const [cities, setCities] = useState<any[]>([]);
-  const [selectedCountry, setSelectedCountry] = useState<any>(null);
-
-  const countries = Country.getAllCountries();
-  const countryOptions = countries.map((country) => ({
-    label: country?.name,
-    value: country?.isoCode,
-    isoCode: country?.isoCode,
-    countryData: country,
-  }));
-
-  const stateOptions = states.map((state) => ({
-    label: state?.name,
-    value: state?.isoCode,
-    isoCode: state?.isoCode,
-    stateData: state,
-  }));
-
-  const cityOptions = cities.map((city) => ({
-    label: city?.name,
-    value: city?.name,
-    cityData: city,
-  }));
-
-  // Handle country selection
-  const handleCountrySelect = (selected: any) => {
-    setSelectedCountry(selected);
-    setCities([]);
-    setState(null);
-    setCity(null);
-    setValue("country", selected?.label || "");
-
-    if (selected?.isoCode) {
-      const countryStates = State.getStatesOfCountry(selected.isoCode);
-      setStates(countryStates);
-    }
-
-    setCountry(selected);
-  };
-
-  // Handle state selection
-  const handleStateSelect = (selected: any) => {
-    setCities([]);
-    setCity(null);
-    setValue("state", selected?.label || "");
-
-    if (selected?.value && selectedCountry?.isoCode) {
-      const stateCities = City.getCitiesOfState(
-        selectedCountry.isoCode,
-        selected.value,
-      );
-      setCities(stateCities);
-    }
-
-    setState(selected);
-  };
-
-  // Handle city selection
-  const handleCitySelect = (selected: any) => {
-    setCity(selected);
-    setValue("city", selected?.label || "");
-  };
-
+  const requiredSkills = watch("requiredSkills") || [];
+  const responsibilities = watch("responsibilities") || [];
+  const qualifications = watch("qualifications") || [];
   return (
     <div className="space-y-4">
       <div>
@@ -183,46 +106,6 @@ const JobDetailsStep = ({
           )}
         </div>
       </div>
-
-      {/* Location Dropdowns */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <FilterDropdown
-          label="Country"
-          options={countryOptions}
-          value={country}
-          onChange={handleCountrySelect}
-          isRequired={false}
-          placeholder="Select country"
-        />
-
-        <FilterDropdown
-          label="State"
-          options={stateOptions}
-          value={state}
-          onChange={handleStateSelect}
-          isRequired={false}
-          placeholder="Select state"
-        />
-
-        <FilterDropdown
-          label="City"
-          options={cityOptions}
-          value={city}
-          onChange={handleCitySelect}
-          isRequired={false}
-          placeholder="Select city"
-          dropdownDirection="bottom-full"
-        />
-      </div>
-
-      {/* Address */}
-      <TextInput
-        label="Office Address"
-        placeholder="Enter office address"
-        error={errors.address}
-        {...register("address")}
-        isRequired={false}
-      />
 
       {/* Education Level */}
       <TextInput
@@ -317,14 +200,38 @@ const JobDetailsStep = ({
           },
         })}
       />
-      <Textarea
+      
+      {/* Required Skills */}
+      <TagInput
         label="Required Skills"
-        placeholder="e.g.Communication, teamwork..."
+        placeholder="e.g. React, Node.js, Communication"
+        tags={requiredSkills}
+        setTags={(newTags) => {
+          setValue("requiredSkills", newTags, { shouldValidate: true });
+        }}
         error={errors.requiredSkills}
-        rows={3}
-        {...register("requiredSkills", {
-          required: "Skills are required"
-        })}
+      />
+
+      {/* 👈 Responsibilities (Tags) - Manual handling */}
+      <TagInput
+        label="Key Responsibilities"
+        placeholder="e.g. Manage team, Write code"
+        tags={responsibilities}
+        setTags={(newTags) => {
+          setValue("responsibilities", newTags, { shouldValidate: true });
+        }}
+        error={errors.responsibilities}
+      />
+
+      {/* 👈 Qualifications (Tags) - Manual handling */}
+      <TagInput
+        label="Qualifications"
+        placeholder="e.g. BSc in CSE, 2 years experience"
+        tags={qualifications}
+        setTags={(newTags) => {
+          setValue("qualifications", newTags, { shouldValidate: true });
+        }}
+        error={errors.qualifications}
       />
 
       {/* Application Deadline & Vacancies */}

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { baseApi } from "../../API/baseApi";
 
 const jobApi = baseApi.injectEndpoints({
@@ -118,10 +119,21 @@ const jobApi = baseApi.injectEndpoints({
       }),
       providesTags: ["job", "application"],
     }),
+
+     postJob: builder.mutation<any, any>({
+      query: (data) => ({
+        url: `/job/post`,
+        method: "POST",
+        body: data,
+        credentials: "include",
+      }),
+      invalidatesTags: ["job", "application"],
+    }),
   }),
 });
 
 export const {
   useGetAlJobsQuery,
   useGetSingleJobByIdQuery,
+  usePostJobMutation
 } = jobApi;

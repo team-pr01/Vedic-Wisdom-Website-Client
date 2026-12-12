@@ -67,13 +67,6 @@ const MyReferrals = () => {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  const getRankBadge = (rank: number) => {
-    if (rank === 1) return "bg-yellow-100 text-yellow-700 border-yellow-200";
-    if (rank === 2) return "bg-gray-100 text-gray-700 border-gray-200";
-    if (rank === 3) return "bg-orange-100 text-orange-700 border-orange-200";
-    return "bg-primary-10/10 text-primary-10 border-primary-10/20";
-  };
-
   return (
     <div className="font-Manrope max-w-3xl mx-auto">
       <DashboardHeading
@@ -145,18 +138,6 @@ const MyReferrals = () => {
                 className="bg-white border border-neutral-20 rounded-xl p-3.5 flex items-center justify-between hover:shadow-sm transition-shadow duration-300"
               >
                 <div className="flex items-center gap-3">
-                  <div
-                    className={`w-7 h-7 rounded-full border flex items-center justify-center text-xs font-semibold ${getRankBadge(
-                      referral.rank,
-                    )}`}
-                  >
-                    {referral.rank <= 3 ? (
-                      <FaTrophy className="text-xs" />
-                    ) : (
-                      referral.rank
-                    )}
-                  </div>
-
                   <img
                     src={
                       referral.referredUser?.profilePicture ||

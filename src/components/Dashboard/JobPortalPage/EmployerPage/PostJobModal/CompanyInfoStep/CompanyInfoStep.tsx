@@ -14,6 +14,12 @@ interface CompanyInfoStepProps {
   setCompanyLogo: (file: File | null) => void;
   handleFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   removeFile: () => void;
+  setCountry: any;
+  setState: any;
+  setCity: any;
+  country: any;
+  state: any;
+  city: any;
 }
 
 const CompanyInfoStep = ({
@@ -23,10 +29,13 @@ const CompanyInfoStep = ({
   companyLogo,
   handleFileUpload,
   removeFile,
+  setCountry,
+  setState,
+  setCity,
+  country,
+  state,
+  city,
 }: CompanyInfoStepProps) => {
-  const [country, setCountry] = useState<any>(null);
-  const [state, setState] = useState<any>(null);
-  const [city, setCity] = useState<any>(null);
   const [states, setStates] = useState<any[]>([]);
   const [cities, setCities] = useState<any[]>([]);
   const [selectedCountry, setSelectedCountry] = useState<any>(null);
@@ -167,12 +176,12 @@ const CompanyInfoStep = ({
         type="email"
         error={errors.officialEmail}
         {...register("officialEmail", {
-          required: "Official email is required",
           pattern: {
             value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
             message: "Invalid email address",
           },
         })}
+        isRequired={false}
       />
 
       <TextInput
@@ -211,7 +220,7 @@ const CompanyInfoStep = ({
       {/* Company Logo Upload */}
       <div className="flex flex-col gap-1.5">
         <label className="text-neutral-10 text-sm font-medium">
-          Company Logo <span className="text-red-500">*</span>
+          Company Logo
         </label>
         <div className="border-2 border-dashed border-neutral-55 rounded-lg p-6 text-center hover:border-primary-10 transition-colors cursor-pointer bg-neutral-10/5">
           <input

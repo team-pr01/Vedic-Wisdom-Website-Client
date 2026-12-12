@@ -4,7 +4,8 @@ import { ICONS } from "../../../../assets";
 import type { TJob } from "../../../../types/job.type";
 
 const JobDetailsHeader = ({ job }: { job: TJob }) => {
-  const { location, jobType, salary, createdAt } = job || {};
+  const { company, jobType, salary, createdAt } = job || {};
+  const {location} = company;
   const getInitials = (name: string): string => {
     if (!name) return "?";
 
