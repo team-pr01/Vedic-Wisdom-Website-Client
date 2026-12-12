@@ -1,3 +1,4 @@
+/* eslint-disable no-case-declarations */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -7,6 +8,7 @@ import { ICONS } from "../../../../../assets";
 import CompanyInfoStep from "./CompanyInfoStep/CompanyInfoStep";
 import JobDetailsStep from "./JobDetailsStep/JobDetailsStep";
 import SuccessStep from "./SuccessStep/SuccessStep";
+import { usePostJobMutation } from "../../../../../redux/Features/Job/jobApi";
 
 interface PostJobModalProps {
   isModalOpen: boolean;
@@ -36,11 +38,14 @@ export interface JobDetails {
   city: string;
   area: string;
   educationLevel: string;
-  minSalary: string;
-  maxSalary: string;
+  currency: string;
+  minimum: string;
+  maximum: string;
   experienceLevel: string;
   jobDescription: string;
-  requiredSkills: string;
+  requiredSkills: string[];
+  responsibilities: string[];
+  qualifications: string[];
   applicationDeadline: string;
   vacancies: string;
   termsAccepted: boolean;
@@ -49,14 +54,15 @@ export interface JobDetails {
 export type FormData = CompanyInfo & JobDetails;
 
 const PostJobModal = ({ isModalOpen, setIsModalOpen }: PostJobModalProps) => {
-  const [currentStep, setCurrentStep] = useState(2);
+  const [currentStep, setCurrentStep] = useState(1);
   const [companyLogo, setCompanyLogo] = useState<File | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const [country, setCountry] = useState<any>(null);
   const [state, setState] = useState<any>(null);
   const [city, setCity] = useState<any>(null);
+
+  const [postJob, { isLoading }] = usePostJobMutation();
 
   const {
     register,
@@ -66,6 +72,7 @@ const PostJobModal = ({ isModalOpen, setIsModalOpen }: PostJobModalProps) => {
     watch,
     setValue,
     reset,
+    setError,
   } = useForm<FormData>({
     defaultValues: {
       hiringType: "company",
@@ -96,13 +103,14 @@ const PostJobModal = ({ isModalOpen, setIsModalOpen }: PostJobModalProps) => {
           "officialEmail",
         ]);
       case 2:
-        return await trigger([
+        const isBasicValid = await trigger([
           "jobTitle",
           "paidType",
           "jobType",
           "mode",
-          "minSalary",
-          "maxSalary",
+          "currency",
+          "minimum",
+          "maximum",
           "experienceLevel",
           "jobDescription",
           "requiredSkills",
@@ -110,6 +118,30 @@ const PostJobModal = ({ isModalOpen, setIsModalOpen }: PostJobModalProps) => {
           "vacancies",
           "termsAccepted",
         ]);
+
+        const hasSkills = (watch("requiredSkills") || []).length > 0;
+        const hasResponsibilities =
+          (watch("responsibilities") || []).length > 0;
+        const hasQualifications = (watch("qualifications") || []).length > 0;
+
+        if (!hasSkills) {
+          setError("requiredSkills", {
+            message: "At least one skill is required",
+          });
+        }
+        if (!hasResponsibilities) {
+          setError("responsibilities", {
+            message: "At least one responsibility is required",
+          });
+        }
+        if (!hasQualifications) {
+          setError("qualifications", {
+            message: "At least one qualification is required",
+          });
+        }
+        return (
+          isBasicValid && hasSkills && hasResponsibilities && hasQualifications
+        );
       default:
         return true;
     }
@@ -131,18 +163,83 @@ const PostJobModal = ({ isModalOpen, setIsModalOpen }: PostJobModalProps) => {
   };
 
   const onSubmit = async (data: FormData) => {
-    setIsSubmitting(true);
     try {
-      // Simulate API call
+      const formData = new FormData();
+
+      // 1. Basic Job Details
+      formData.append("title", data.jobTitle);
+      formData.append("description", data.jobDescription);
+
+      // Map frontend string to backend ENUM
+      const jobTypeMap: any = {
+        "Full-Time": "fullTime",
+        "Part-Time": "partTime",
+        Contract: "contractual",
+        Internship: "internship",
+      };
+      formData.append("jobType", jobTypeMap[data.jobType] || "fullTime");
+
+      // Map frontend string to backend ENUM
+      formData.append("workMode", data.mode.toLowerCase());
+
+      formData.append("educationLevel", data.educationLevel);
+      formData.append("experienceLevel", data.experienceLevel);
+      formData.append("requiredSkills", JSON.stringify(data.requiredSkills));
+      formData.append(
+        "responsibilities",
+        JSON.stringify(data.responsibilities),
+      );
+
+      formData.append("qualifications", JSON.stringify(data.qualifications));
+
+      formData.append("applicationDeadline", data.applicationDeadline);
+      formData.append("vacancy", data.vacancies);
+
+      // 2. Nested Salary Object (Must be stringified for FormData)
+      const salary = {
+        minimum: Number(data.minimum),
+        maximum: Number(data.maximum),
+        currency: data.currency || "BDT", // Fallback if not provided
+      };
+      formData.append("salary", JSON.stringify(salary));
+
+      const company = {
+        name: data.companyName,
+        phoneNumber: data.contactNumber,
+        email: data.officialEmail,
+        website: data.website || "",
+        socialMedia: {
+          facebook: data.facebook || "",
+          instagram: data.instagram || "",
+          linkedin: data.linkedin || "",
+        },
+        location: {
+          address: data.companyAddress || "N/A",
+          city: city?.label || "N/A", 
+      state: state?.label || "N/A",
+      country: country?.label || "N/A",
+
+        },
+      };
+      formData.append("company", JSON.stringify(company));
+
+      // 4. Append File
+      if (companyLogo) {
+        formData.append("file", companyLogo);
+      }
+
+      // Simulate API call for now
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      console.log("Form Data:", { ...data, companyLogo });
-      setIsSubmitted(true);
-      reset();
-      setCompanyLogo(null);
+
+      const response = await postJob(formData).unwrap();
+
+      if (response?.success) {
+        setIsSubmitted(true);
+        reset();
+        setCompanyLogo(null);
+      }
     } catch (error) {
       console.error("Error submitting form:", error);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -180,6 +277,12 @@ const PostJobModal = ({ isModalOpen, setIsModalOpen }: PostJobModalProps) => {
               }
             }}
             removeFile={() => setCompanyLogo(null)}
+            setState={setState}
+            setCity={setCity}
+            country={country}
+            setCountry={setCountry}
+            state={state}
+            city={city}
           />
         );
       case 2:
@@ -189,12 +292,6 @@ const PostJobModal = ({ isModalOpen, setIsModalOpen }: PostJobModalProps) => {
             errors={errors}
             watch={watch}
             setValue={setValue}
-            setCountry={setCountry}
-            setState={setState}
-            setCity={setCity}
-            country={country}
-            state={state}
-            city={city}
           />
         );
       default:
@@ -262,10 +359,11 @@ const PostJobModal = ({ isModalOpen, setIsModalOpen }: PostJobModalProps) => {
               {currentStep === totalSteps ? (
                 <Button
                   type="submit"
-                  label={isSubmitting ? "Submitting..." : "Submit"}
+                  label={isLoading ? "Submitting..." : "Submit"}
                   className="px-8 w-full sm:w-auto"
-                  rightIcon={!isSubmitting && ICONS.arrowRight}
-                  isDisabled={isSubmitting}
+                  rightIcon={!isLoading && ICONS.arrowRight}
+                  isDisabled={isLoading}
+                  isLoading={isLoading}
                 />
               ) : (
                 <Button
